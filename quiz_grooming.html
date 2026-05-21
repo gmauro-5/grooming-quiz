@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz: ¿Qué sabés sobre el Grooming?</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0d0d1a;
+    --card: #131327;
+    --border: #2a2a4a;
+    --accent: #ff3c6e;
+    --accent2: #5c6bff;
+    --accent3: #00e5b4;
+    --text: #f0eeff;
+    --muted: #7a79a0;
+    --correct: #00e5b4;
+    --wrong: #ff3c6e;
+    --warn: #ffb347;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 24px 16px 48px;
+    background-image: radial-gradient(ellipse at 20% 10%, rgba(92,107,255,0.12) 0%, transparent 50%),
+                      radial-gradient(ellipse at 80% 90%, rgba(255,60,110,0.10) 0%, transparent 50%);
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 32px;
+    max-width: 680px;
+    width: 100%;
+  }
+
+  .logo-tag {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 2px;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(24px, 5vw, 42px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* PROGRESS */
+  .progress-bar-wrap {
+    width: 100%;
+    max-width: 680px;
+    margin-bottom: 24px;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .progress-track {
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    max-width: 680px;
+    width: 100%;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+  }
+
+  .question-num {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .question-text {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(17px, 3vw, 22px);
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--text);
+    margin-bottom: 28px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .option-btn {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent2);
+    background: rgba(92,107,255,0.08);
+    transform: translateX(3px);
+  }
+
+  .option-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--border);
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    font-family: 'Syne', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .option-btn.correct {
+    border-color: var(--correct);
+    background: rgba(0,229,180,0.08);
+  }
+  .option-btn.correct .option-letter {
+    background: var(--correct);
+    color: #0d0d1a;
+  }
+
+  .option-btn.wrong {
+    border-color: var(--wrong);
+    background: rgba(255,60,110,0.08);
+  }
+  .option-btn.wrong .option-letter {
+    background: var(--wrong);
+    color: #fff;
+  }
+
+  .option-btn.dimmed {
+    opacity: 0.35;
+  }
+
+  /* FEEDBACK */
+  .feedback {
+    margin-top: 20px;
+    padding: 16px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    display: none;
+    animation: fadeUp 0.3s ease forwards;
+  }
+
+  .feedback.show { display: block; }
+
+  .feedback.correct-fb {
+    background: rgba(0,229,180,0.08);
+    border-left: 3px solid var(--correct);
+    color: #a8f5e5;
+  }
+
+  .feedback.wrong-fb {
+    background: rgba(255,60,110,0.08);
+    border-left: 3px solid var(--wrong);
+    color: #ffaabf;
+  }
+
+  .feedback strong { display: block; margin-bottom: 4px; font-size: 13px; letter-spacing: 0.5px; }
+
+  /* NEXT BTN */
+  .next-btn {
+    margin-top: 24px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 28px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: none;
+    width: 100%;
+    transition: opacity 0.2s, transform 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .next-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+  .next-btn.show { display: block; animation: fadeUp 0.3s ease forwards; }
+
+  /* RESULTS */
+  #result-screen {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px 32px;
+    max-width: 680px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .score-ring {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent) 0%, var(--accent2) var(--pct), var(--border) var(--pct));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+
+  .score-ring::after {
+    content: '';
+    width: 90px;
+    height: 90px;
+    background: var(--card);
+    border-radius: 50%;
+    position: absolute;
+  }
+
+  .score-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    position: relative;
+    z-index: 1;
+    color: var(--text);
+  }
+
+  .result-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+
+  .result-msg {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 28px;
+    max-width: 460px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .result-msg span { color: var(--text); font-weight: 600; }
+
+  .restart-btn {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 36px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .restart-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  .badges {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+
+  .badge {
+    background: var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .badge.lit { background: rgba(92,107,255,0.15); color: var(--accent2); }
+  .badge.lit2 { background: rgba(0,229,180,0.12); color: var(--correct); }
+  .badge.lit3 { background: rgba(255,60,110,0.12); color: var(--accent); }
+
+  /* START */
+  #start-screen {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px 32px;
+    max-width: 680px;
+    width: 100%;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+  }
+
+  .start-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(22px, 4vw, 32px);
+    font-weight: 800;
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+
+  .start-desc {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 28px;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .info-item {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 12px;
+    text-align: center;
+  }
+
+  .info-item .val {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--accent2);
+    display: block;
+  }
+
+  .info-item .lbl {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+
+  .start-btn {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 16px;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    transition: opacity 0.2s, transform 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .start-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  footer {
+    margin-top: 32px;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    opacity: 0.6;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  #quiz-screen { display: none; max-width: 680px; width: 100%; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-tag">Seguridad Digital</div>
+  <h1>¿Qué sabés sobre el <span>Grooming</span>?</h1>
+  <p class="subtitle">Poné a prueba tus conocimientos sobre seguridad en internet y cómo protegerte.</p>
+</header>
+
+<!-- START -->
+<div id="start-screen">
+  <div class="start-title">Antes de empezar...</div>
+  <p class="start-desc">
+    Este cuestionario está basado en la charla sobre Grooming que presenta conceptos clave sobre seguridad digital, legislación argentina y cómo actúan los abusadores en línea.
+    <br><br>
+    Leé cada pregunta con atención. Después de responder, vas a ver por qué tu respuesta es correcta o incorrecta.
+  </p>
+  <div class="info-grid">
+    <div class="info-item">
+      <span class="val">10</span>
+      <span class="lbl">Preguntas</span>
+    </div>
+    <div class="info-item">
+      <span class="val">4</span>
+      <span class="lbl">Opciones c/u</span>
+    </div>
+    <div class="info-item">
+      <span class="val">👁</span>
+      <span class="lbl">Explicaciones</span>
+    </div>
+  </div>
+  <button class="start-btn" onclick="startQuiz()">Empezar el quiz →</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz-screen">
+  <div class="progress-bar-wrap">
+    <div class="progress-info">
+      <span id="prog-text">Pregunta 1 de 10</span>
+      <span id="score-text">Puntaje: 0</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="prog-fill" style="width:10%"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="question-num" id="q-num">PREGUNTA 1</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options" id="q-options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Siguiente pregunta →</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result-screen">
+  <div class="score-ring" id="score-ring">
+    <span class="score-number" id="final-score">0/10</span>
+  </div>
+  <div class="result-title" id="result-title">¡Buen trabajo!</div>
+  <p class="result-msg" id="result-msg"></p>
+  <div class="badges" id="result-badges"></div>
+  <button class="restart-btn" onclick="restartQuiz()">Jugar de nuevo ↺</button>
+</div>
+
+<footer>
+  E.E.S.T. N°8 Almafuerte · Lanús · Laboratorio de Programación
+</footer>
+
+<script>
+const questions = [
+  {
+    q: "¿Qué es el Grooming?",
+    opts: [
+      "Un tipo de virus informático que roba contraseñas",
+      "Delitos sexuales contra menores en internet que pueden derivar en abusos, explotación o incluso la muerte",
+      "Una técnica de publicidad engañosa en redes sociales",
+      "Un método para hackear cuentas de correo electrónico"
+    ],
+    correct: 1,
+    fb: "El Grooming engloba delitos sexuales contra menores en internet. Su característica principal es que funciona como puerta de entrada a delitos aún más graves: abuso sexual, explotación y en algunos casos el asesinato de la víctima."
+  },
+  {
+    q: "¿En qué año Argentina sancionó la Ley 26.904, que incorpora el Grooming al Código Penal?",
+    opts: [
+      "2005",
+      "2016",
+      "2013",
+      "2020"
+    ],
+    correct: 2,
+    fb: "La Ley 26.904 fue sancionada en 2013. Incorporó formalmente el delito de Grooming al Código Penal Argentino, definiendo la práctica de adultos que usan internet para ganarse la confianza de menores con fines sexuales."
+  },
+  {
+    q: "¿Qué establece la Ley 27.590, conocida como 'Ley Mica Ortega'?",
+    opts: [
+      "Aumenta las penas para los delitos de Grooming",
+      "Crea el Programa Nacional de Prevención y Concientización sobre el Grooming",
+      "Prohíbe el uso de redes sociales a menores de 13 años",
+      "Obliga a las plataformas digitales a bloquear contenido inapropiado"
+    ],
+    correct: 1,
+    fb: "La Ley 27.590 (2020) establece el Programa Nacional de Prevención y Concientización sobre el Grooming. También crea una línea telefónica gratuita de asistencia para víctimas y sus familias. Fue sancionada en homenaje a Micaela Ortega, asesinada en 2016."
+  },
+  {
+    q: "¿Cuándo Argentina ratificó la Convención sobre los Derechos del Niño y le otorgó rango constitucional?",
+    opts: [
+      "La ratificó en 1994 y le dio rango constitucional en 1990",
+      "La ratificó en 1990 y le dio rango constitucional en 1994",
+      "La ratificó y le dio rango constitucional en 2005",
+      "La ratificó en 2013 junto con la Ley 26.904"
+    ],
+    correct: 1,
+    fb: "Argentina ratificó la Convención sobre los Derechos del Niño en 1990. Cuatro años después, en 1994, le otorgó rango constitucional. Desde entonces el Estado está obligado a garantizar todos los derechos de niños, niñas y adolescentes."
+  },
+  {
+    q: "¿Cuál fue la historia de Micaela Ortega?",
+    opts: [
+      "Una adolescente de 15 años víctima de ciberbullying que inspiró leyes contra el acoso escolar",
+      "Una menor de 12 años contactada por Facebook por un adulto de 28 años que la engañó y asesinó",
+      "Una joven activista que impulsó la ley de grooming tras ser víctima de extorsión digital",
+      "Una estudiante que desapareció tras publicar sus datos personales en una app de citas"
+    ],
+    correct: 1,
+    fb: "Micaela tenía 12 años cuando Jonathan Luna, de 28 años, la contactó con 4 perfiles falsos de Facebook. La engañó para que lo fuera a ver, la hizo caminar 9 km hacia un descampado, donde intentó abusar de ella, la robó y la asesinó. Desapareció el 23 de abril de 2016 y su cuerpo fue hallado el 28 de mayo cerca de la ruta 3, en las afueras de Bahía Blanca."
+  },
+  {
+    q: "Según el ciclo del grooming, ¿cuál es el orden correcto de las etapas?",
+    opts: [
+      "Selecciona → Contacta → Sexualiza → Ejecuta → Utiliza para nuevas víctimas",
+      "Contacta → Sexualiza → Selecciona → Ejecuta → Utiliza para nuevas víctimas",
+      "Busca → Sexualiza → Contacta → Selecciona → Ejecuta",
+      "Selecciona → Sexualiza → Contacta → Utiliza → Ejecuta"
+    ],
+    correct: 0,
+    fb: "El ciclo completo es: Busca (en espacios públicos de internet) → Selecciona (víctimas menores) → Contacta (con identidades falsas, se muestra simpático) → Sexualiza (charlas sobre sexo, material pornográfico para desinhibir y someter) → Ejecuta (abuso psicológico, físico o ambos) → Utiliza a la víctima para captar nuevas víctimas."
+  },
+  {
+    q: "¿Qué información puede revelar una foto publicada en redes sociales a través de sus metadatos?",
+    opts: [
+      "Solo el nombre del fotógrafo y el copyright",
+      "Únicamente la resolución y el tamaño del archivo",
+      "La ubicación, el dispositivo usado, la fecha y hora exacta, y el contexto del evento",
+      "Solo el formato del archivo (JPG, PNG, etc.)"
+    ],
+    correct: 2,
+    fb: "Los metadatos de una foto pueden revelar: el lugar exacto donde fue sacada (GPS), la cámara o teléfono utilizado, la fecha y hora precisa, y el contexto del evento que se visitó. Toda esta información queda embebida en el archivo y puede ser consultada por cualquiera con acceso a la imagen."
+  },
+  {
+    q: "¿Qué recomienda la presentación sobre las contraseñas de los menores?",
+    opts: [
+      "Que las contraseñas sean secretas y no las comparta ni con sus padres",
+      "Que sean seguras pero que las dejen escritas en un lugar accesible para que un adulto pueda ayudarles si están en problemas",
+      "Que usen siempre la misma contraseña para todas las cuentas, fácil de recordar",
+      "Que las cambien cada semana y no las anoten en ningún lado"
+    ],
+    correct: 1,
+    fb: "La recomendación es que las contraseñas sean seguras, pero que estén anotadas en algún lugar accesible para un adulto de confianza (padre, madre, tutor). Esto permite que puedan ayudar al menor si se encuentra en una situación de peligro y necesita asistencia urgente."
+  },
+  {
+    q: "¿Cuál de estos comportamientos es correcto para protegerse del Grooming?",
+    opts: [
+      "Aceptar solicitudes de amistad de desconocidos para ampliar la red de contactos",
+      "Compartir fotos públicamente para que todos puedan ver lo bien que la pasamos",
+      "Establecer los perfiles como privados y compartir imágenes solo con personas conocidas",
+      "Usar el mismo nombre real en todas las redes sociales para ser más fácil de encontrar"
+    ],
+    correct: 2,
+    fb: "La clave es configurar los perfiles como privados y limitar el acceso a las fotos e información personal solo a personas que realmente se conocen. No aceptar solicitudes de desconocidos y tener cuidado con qué información personal se comparte son medidas fundamentales de protección."
+  },
+  {
+    q: "¿Qué ley argentina establece la Protección Integral de los Derechos de los Niños, Niñas y Adolescentes y fue sancionada en 2005?",
+    opts: [
+      "Ley 26.904",
+      "Ley 27.590",
+      "Ley 26.061",
+      "Ley 25.520"
+    ],
+    correct: 2,
+    fb: "La Ley 26.061, sancionada en 2005, establece la Protección Integral de los Derechos de los Niños, Niñas y Adolescentes. Su artículo N°2 (Aplicación Obligatoria) fija la aplicación obligatoria de la Convención Internacional sobre los Derechos del Niño en Argentina."
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function startQuiz() {
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = questions[current];
+  const letters = ['A','B','C','D'];
+
+  document.getElementById('q-num').textContent = `PREGUNTA ${current + 1}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('prog-text').textContent = `Pregunta ${current + 1} de ${questions.length}`;
+  document.getElementById('score-text').textContent = `Puntaje: ${score}`;
+  document.getElementById('prog-fill').style.width = `${((current + 1) / questions.length) * 100}%`;
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.innerHTML = '';
+
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.className = 'next-btn';
+  nextBtn.textContent = current < questions.length - 1 ? 'Siguiente pregunta →' : 'Ver resultados →';
+
+  const opts = document.getElementById('q-options');
+  opts.innerHTML = '';
+
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span>${opt}`;
+    btn.onclick = () => selectOption(i);
+    opts.appendChild(btn);
+  });
+}
+
+function selectOption(idx) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[current];
+  const btns = document.querySelectorAll('.option-btn');
+  const fb = document.getElementById('feedback');
+
+  btns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.correct) {
+      btn.classList.add('correct');
+    } else if (i === idx && idx !== q.correct) {
+      btn.classList.add('wrong');
+    } else {
+      btn.classList.add('dimmed');
+    }
+  });
+
+  if (idx === q.correct) {
+    score++;
+    document.getElementById('score-text').textContent = `Puntaje: ${score}`;
+    fb.className = 'feedback correct-fb show';
+    fb.innerHTML = `<strong>✓ ¡Correcto!</strong>${q.fb}`;
+  } else {
+    fb.className = 'feedback wrong-fb show';
+    fb.innerHTML = `<strong>✗ Incorrecto.</strong>${q.fb}`;
+  }
+
+  document.getElementById('next-btn').classList.add('show');
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResults() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'block';
+
+  const pct = (score / questions.length) * 100;
+  document.getElementById('score-ring').style.setProperty('--pct', pct + '%');
+  document.getElementById('final-score').textContent = `${score}/${questions.length}`;
+
+  let title, msg, badges;
+  if (score === 10) {
+    title = '🏆 ¡Perfecto!';
+    msg = `Respondiste correctamente <span>las ${questions.length} preguntas</span>. Tenés un conocimiento sólido sobre grooming y seguridad digital. ¡Sos un ejemplo para tus compañeros!`;
+    badges = ['<div class="badge lit">Experto digital</div><div class="badge lit2">100% correcto</div><div class="badge lit3">Sin errores</div>'];
+  } else if (score >= 7) {
+    title = '👏 ¡Muy bien!';
+    msg = `Acertaste <span>${score} de ${questions.length} preguntas</span>. Tenés buenas bases sobre seguridad digital. Repasá los conceptos donde fallaste para estar mejor preparado.`;
+    badges = ['<div class="badge lit">Bien informado</div><div class="badge lit2">' + pct + '% correcto</div>'];
+  } else if (score >= 5) {
+    title = '📚 Podés mejorar';
+    msg = `Acertaste <span>${score} de ${questions.length} preguntas</span>. Conocés algunos conceptos pero hay áreas importantes que vale la pena repasar para protegerte mejor en internet.`;
+    badges = ['<div class="badge">En proceso</div><div class="badge lit">' + pct + '% correcto</div>'];
+  } else {
+    title = '⚠️ Necesitás repasar';
+    msg = `Acertaste <span>${score} de ${questions.length} preguntas</span>. Es muy importante conocer estos temas para poder protegerte y ayudar a otros. ¡Volvé a intentarlo!`;
+    badges = ['<div class="badge lit3">Seguí aprendiendo</div><div class="badge">' + pct + '% correcto</div>'];
+  }
+
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-msg').innerHTML = msg;
+  document.getElementById('result-badges').innerHTML = badges[0];
+}
+
+function restartQuiz() {
+  current = 0;
+  score = 0;
+  answered = false;
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQuestion();
+}
+</script>
+</body>
+</html>
